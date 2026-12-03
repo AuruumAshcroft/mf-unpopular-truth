@@ -45,5 +45,13 @@ if (sentenceEnds !== 1 || !ENTRY.endsWith(".")) {
   throw new Error("entry must be exactly one sentence");
 }
 
+// Whitespace hygiene: the file is read as the entry itself, so
+// leading/trailing padding or a stray newline would silently change
+// the text (and the 111-character count) without failing the checks
+// above. Internal double spaces would be invisible padding too.
+if (ENTRY !== ENTRY.trim() || /[\r\n]/.test(ENTRY) || /  /.test(ENTRY)) {
+  throw new Error("entry must be a single line with no padding");
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
